@@ -74,15 +74,15 @@ Nothing in this repository deploys or creates Cloudflare resources, and merging 
 | production (top level, `--env=`) | `gsquared-pcb-scraper` | `gsquared-pcb-flags`, provisioned by Terraform | `0 */4 * * *`, owned by Terraform (`enable_scraper`) |
 | `preview` | `gsquared-pcb-scraper-preview`, never deployed | `gsquared-pcb-flags-preview` | none; used only by `npm run smoke:preview` |
 
-- Both `database_id` values are placeholders. Wrangler would create a database on deploy if the ID were missing. `scripts/check-config.mjs` refuses to deploy or run remotely until the target's ID is a real UUID, and refuses if the preview shares the production database.
+- Both `database_id` values are the IDs Terraform created, from `terraform output` in `live/production/pcb`. Wrangler would create a database on deploy if the ID were missing. `scripts/check-config.mjs` refuses to deploy or run remotely while the target's ID is a placeholder rather than a real UUID, and refuses if the preview shares the production database.
 - `wrangler.jsonc` must never have `triggers`. A deploy replaces the Worker's cron triggers with the ones listed, and an empty list deletes them; with the key left out, deploys keep Terraform's trigger. The guard also refuses `routes`, a `workers.dev` URL and `migrations_dir`.
 
 ### Production
 
 In order, each step approved by the owner. The viewer README's production steps 1–7 come first: the database exists, has the schema and holds the imported rows.
 
-1. Put `terraform output database_id` from `live/production/pcb` in the top-level D1 binding in `wrangler.jsonc`. `node scripts/check-config.mjs production` should pass.
-2. Optional, recommended: one real run from Cloudflare's network, since upstream has blocked the scraper before. Put `terraform output preview_database_id` in `env.preview`. Apply the schema to the preview database from the viewer repository (`npm run db:migrate:preview`). Run `npm run smoke:preview`, then `curl "http://localhost:8787/__scheduled?cron=0+*/4+*+*+*"`. Expect `Flag status: … detected at …` and one new row in `gsquared-pcb-flags-preview`. If it logs `BLOCKED`, keep Azure running and do not continue.
+1. Done: the top-level D1 binding in `wrangler.jsonc` has `terraform output database_id` from `live/production/pcb`, and `env.preview` has `preview_database_id`. `node scripts/check-config.mjs production` and `preview` pass.
+2. Optional, recommended: one real run from Cloudflare's network, since upstream has blocked the scraper before. Apply the schema to the preview database from the viewer repository (`npm run db:migrate:preview`). Run `npm run smoke:preview`, then `curl "http://localhost:8787/__scheduled?cron=0+*/4+*+*+*"`. Expect `Flag status: … detected at …` and one new row in `gsquared-pcb-flags-preview`. If it logs `BLOCKED`, keep Azure running and do not continue.
 3. `npm run deploy:production`. The Worker has no schedule yet (`enable_scraper` is false), so it does nothing.
 
 Then the viewer README's step 8, "Switch the scraper":
