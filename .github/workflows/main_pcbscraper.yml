@@ -1,9 +1,9 @@
 name: Build and deploy Python project to Azure Function App - pcbscraper
 
+# Manual only. The scraper is moving to a Cloudflare Worker (worker/), and a
+# push to main must not redeploy the live Azure Function. It keeps running its
+# last deployment until the owner stops it at cutover.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 env:
