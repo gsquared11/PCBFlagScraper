@@ -6,3 +6,11 @@ __queuestorage__
 local.settings.json
 test
 .venv
+node_modules
+.wrangler
+worker
+scripts
+package.json
+package-lock.json
+wrangler.jsonc
+vitest.config.ts
