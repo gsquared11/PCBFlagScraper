@@ -8,8 +8,11 @@
   // lists, and an empty list deletes them. Left out, deploys keep Terraform's.
   "name": "gsquared-pcb-scraper",
   "main": "worker/index.ts",
-  // Deploy the bundle minified; env.preview inherits it.
+  // Deploy the bundle minified, with its source maps so errors in Workers logs
+  // point at the source. Cloudflare keeps the maps private. env.preview
+  // inherits both.
   "minify": true,
+  "upload_source_maps": true,
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,

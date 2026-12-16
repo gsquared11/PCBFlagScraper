@@ -35,7 +35,7 @@ curl "http://localhost:8787/cdn-cgi/local/scheduled"
 
 ## Deploying
 
-Everything deployed is minified, at the owner's request: `minify` in `wrangler.jsonc` covers production and the smoke run, and `npm test` fails if it is removed.
+Everything deployed is minified, at the owner's request: `minify` in `wrangler.jsonc` covers production and the smoke run, and `npm test` fails if it is removed. `upload_source_maps` also uploads the source maps, so errors in Workers logs point at the source; Cloudflare keeps them private and never serves them.
 
 Merging deploys nothing. The owner deploys with a temporary token that has Account > Workers Scripts > Edit:
 
