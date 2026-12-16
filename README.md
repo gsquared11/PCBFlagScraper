@@ -49,4 +49,4 @@ Never add `triggers` or `routes` to `wrangler.jsonc`. A deploy replaces the Work
 
 ## Rollback
 
-Terraform cannot delete cron triggers. To stop the scraper, delete its trigger in the Cloudflare dashboard: open the `gsquared-pcb-scraper` Worker, then Settings > Trigger events. Then set `enable_scraper = false` in the infra repository. The old Azure Function App `pcbscraper` is stopped, not deleted, until Azure is retired, and starting it resumes the Azure scraper. Its code is at [f2f20a5](https://github.com/gsquared11/PCBFlagScraper/tree/f2f20a5).
+Terraform cannot delete cron triggers. To stop the scraper, delete its trigger in the Cloudflare dashboard: open the `gsquared-pcb-scraper` Worker, then Settings > Trigger events. Then set `enable_scraper = false` in the infra repository. There is no Azure fallback: the old Function App `pcbscraper` was deleted with the rest of Azure on 2026-12-16. Its code is at [f2f20a5](https://github.com/gsquared11/PCBFlagScraper/tree/f2f20a5).
