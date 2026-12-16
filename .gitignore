@@ -4,6 +4,3 @@ node_modules/
 .env*
 .DS_Store
 .vscode/
-# Local leftovers from the retired Azure Function; never commit them.
-local.settings.json
-__pycache__/
