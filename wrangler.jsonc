@@ -18,11 +18,10 @@
     {
       "binding": "FLAGS",
       "database_name": "gsquared-pcb-flags",
-      // Replace with `terraform output database_id` from live/production/pcb.
-      // A placeholder keeps Wrangler from provisioning a database on deploy;
-      // scripts/check-config.mjs refuses to deploy until it is a real ID.
+      // `terraform output database_id` from live/production/pcb. Keep it set:
+      // without an ID, Wrangler provisions a new database on deploy.
       // No migrations_dir: the viewer repository owns and applies the schema.
-      "database_id": "PLACEHOLDER-production-from-terraform"
+      "database_id": "59cfb2e5-6c93-4ae0-9c5a-efab01410cd5"
     }
   ],
   "env": {
@@ -38,8 +37,8 @@
         {
           "binding": "FLAGS",
           "database_name": "gsquared-pcb-flags-preview",
-          // Replace with `terraform output preview_database_id`.
-          "database_id": "PLACEHOLDER-preview-database"
+          // `terraform output preview_database_id` from live/production/pcb.
+          "database_id": "7cda7573-9dbf-4d09-992a-5e1b7c644d78"
         }
       ]
     }

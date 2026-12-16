@@ -13,9 +13,18 @@ test('the committed config passes the structural checks', () => {
   assert.doesNotThrow(() => checkConfig(clone()));
 });
 
+test('the committed config is ready for both targets', () => {
+  assert.doesNotThrow(() => checkConfig(clone(), 'production'));
+  assert.doesNotThrow(() => checkConfig(clone(), 'preview'));
+});
+
 test('deploys and remote runs are refused while a database ID is a placeholder', () => {
-  assert.throws(() => checkConfig(clone(), 'production'), /placeholder/);
-  assert.throws(() => checkConfig(clone(), 'preview'), /placeholder/);
+  const placeholder = clone();
+  placeholder.d1_databases[0].database_id = 'PLACEHOLDER-production-from-terraform';
+  placeholder.env.preview.d1_databases[0].database_id = 'PLACEHOLDER-preview-database';
+  assert.doesNotThrow(() => checkConfig(placeholder));
+  assert.throws(() => checkConfig(placeholder, 'production'), /placeholder/);
+  assert.throws(() => checkConfig(placeholder, 'preview'), /placeholder/);
 });
 
 test('real, distinct IDs allow each target', () => {
