@@ -18,7 +18,7 @@ The scraper is a small [Cloudflare Worker](https://developers.cloudflare.com/wor
 
 If the page can't be reached, turns the request away or shows none of those flags, nothing is saved for that run. Each run's time can only be saved once, so a retried run never adds a duplicate.
 
-The whole Worker is about 70 lines of TypeScript, in [`worker/`](worker/).
+The [scheduled handler](worker/index.ts) passes the scheduled time to [the scraper](worker/scraper.ts). There is no production HTTP endpoint.
 
 ## Run it on your computer
 
@@ -41,6 +41,8 @@ Then, from another terminal, start one run:
 ```bash
 curl "http://localhost:8787/cdn-cgi/local/scheduled"
 ```
+
+The scheduled URL is local to Wrangler. Check the development terminal for the result. To inspect the last row locally, run `npx wrangler d1 execute FLAGS --local --command "SELECT * FROM flag_data ORDER BY date_time DESC LIMIT 1"`. The local run contacts the source site but leaves the production database untouched.
 
 ## More detail
 

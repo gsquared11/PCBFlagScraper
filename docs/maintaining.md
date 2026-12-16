@@ -12,7 +12,7 @@ The Worker is `gsquared-pcb-scraper`. A Cron Trigger runs it at 00, 04, 08, 12, 
 
 A run stores nothing and fails if the page shows no known flag, returns an HTTP error, times out or can't be reached. A 401, 403 or 429 is logged as `BLOCKED: …`. `date_time` is unique, so a retried run for the same tick stores nothing.
 
-The viewer repository owns the schema. `test/schema/` holds a copy for the tests.
+The [viewer migrations](https://github.com/gsquared11/PCBFlagVisualizer/tree/main/migrations) define the schema. Keep [the test schema](../test/schema/) compatible with the viewer when changing the `FLAGS` binding or insert. Test with `npm run check` before opening a PR.
 
 ## Deploying
 
@@ -20,7 +20,9 @@ The viewer repository owns the schema. `test/schema/` holds a copy for the tests
 
 The GitHub environment `cloudflare-production` allows only the `main` branch. Set `CLOUDFLARE_ACCOUNT_ID` as an environment variable and `CLOUDFLARE_API_TOKEN` as an environment secret: an account API token with Workers Editor on the target account. Only the publish step receives the token. Rotate it in the environment when needed.
 
-The deploy job publishes code only. It does not trigger a reading or manage the schedule.
+The deploy job publishes code only. It does not trigger a reading or manage the schedule. Verify the released commit and check the next scheduled invocation in Worker logs. Compare its timestamp with the viewer's [freshness response](https://pcb.gsquared.dev/api/freshness). A recent row alone cannot prove which invocation wrote it.
+
+If a reading is missing, check the schedule, fetch result and image match before changing the parser. A duplicate timestamp is harmless. A blocked request or unknown flag needs investigation. Never fill a gap by assigning today's flag to a past interval.
 
 Never add `triggers` or `routes` to `wrangler.jsonc`. A deploy replaces the Worker's cron triggers with the ones listed, so even an empty list would delete Terraform's. `test/node/config.test.mjs` enforces this.
 
@@ -28,6 +30,4 @@ Everything deployed is minified: `minify` in `wrangler.jsonc` covers the deploye
 
 ## Stopping the scraper
 
-Terraform cannot delete cron triggers. To stop the scraper, delete its trigger in the Cloudflare dashboard: open the `gsquared-pcb-scraper` Worker, then Settings > Trigger events. Then set `enable_scraper = false` in the infrastructure repository.
-
-There is no Azure fallback: the old Function App `pcbscraper` was deleted with the rest of Azure on 2026-12-16. Its code is at [f2f20a5](https://github.com/gsquared11/PCBFlagScraper/tree/f2f20a5).
+With the current Terraform provider, removing the schedule from state can leave the live trigger running. For an approved stop, remove only this Worker's cron under **Settings → Trigger events** and verify that the trigger list is empty. Reconcile the schedule in the infrastructure repository through review. To resume, verify the Worker and database binding first, restore the trigger through the same process and check the next scheduled reading.
