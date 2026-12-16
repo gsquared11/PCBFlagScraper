@@ -1,52 +1,47 @@
 # PCB Flag Status Scraper
 
-A Cloudflare Worker, `gsquared-pcb-scraper`, that records the beach flag shown on the [Visit Panama City Beach website](https://www.visitpanamacitybeach.com/plan-your-trip/stay-pcb-current/) every 4 hours. Each reading goes to the D1 database `gsquared-pcb-flags`, which the [PCB Flag Data Viewer](https://github.com/gsquared11/PCBFlagVisualizer) shows at [pcb.gsquared.dev](https://pcb.gsquared.dev).
+Records the beach warning flag at Panama City Beach, Florida, every four hours, so its history can be charted at **[pcb.gsquared.dev](https://pcb.gsquared.dev)**.
 
-![beachflags-100x100](https://github.com/user-attachments/assets/0ca109e4-1c53-40e6-9913-75414c9e284d)
+![Beach warning flags: Double Red, water closed to public use; Red, high hazard; Yellow, medium hazard; Green, low hazard; Purple, marine pests such as jellyfish, stingrays and dangerous fish](https://github.com/user-attachments/assets/0ca109e4-1c53-40e6-9913-75414c9e284d)
+
+Panama City Beach posts its current warning flag on the [Visit Panama City Beach website](https://www.visitpanamacitybeach.com/plan-your-trip/stay-pcb-current/), but the page only shows the flag flying now. This project checks it six times a day and saves what it finds. Its companion, the [PCB Flag Data Visualizer](https://github.com/gsquared11/PCBFlagVisualizer), turns those readings into a calendar and charts.
+
+> This is a personal project. It isn't affiliated with Panama City Beach and isn't a safety service: always follow the flags and lifeguards at the beach.
 
 ## How it works
 
-A Cron Trigger runs the Worker at 00, 04, 08, 12, 16 and 20 UTC. Terraform in the infra repository owns that trigger. Each run, in `worker/scraper.ts`:
+The scraper is a small [Cloudflare Worker](https://developers.cloudflare.com/workers/) written in TypeScript. Cloudflare runs it on a schedule, every four hours from midnight UTC. Each time, it:
 
-1. Fetches the page with browser-like headers and a 30-second timeout.
-2. Takes the first `<img src>` that matches one of five flag images, ignoring comments, scripts and styles.
-3. Inserts that flag with `date_time` set to the tick's scheduled time in UTC, such as `2026-12-16T04:00:00Z`. D1 assigns the id.
+1. loads the flag page;
+2. looks for the first picture on the page that matches one of five flags: Yellow, Red, Double Red, Yellow over Purple or Red over Purple;
+3. saves that flag and the time to a [Cloudflare D1](https://developers.cloudflare.com/d1/) database, which the visualizer reads.
 
-A run stores nothing and fails if the page shows no known flag, returns an HTTP error, times out or can't be reached. A 401, 403 or 429 is logged as `BLOCKED: …`. `date_time` is unique, so a retried run for the same tick stores nothing.
+If the page can't be reached, turns the request away or shows none of those flags, nothing is saved for that run. Each run's time can only be saved once, so a retried run never adds a duplicate.
 
-The viewer repository owns the schema. `test/schema/` holds a copy for the tests.
+The whole Worker is about 70 lines of TypeScript, in [`worker/`](worker/).
 
-## Local development
+## Run it on your computer
 
-Requires Node 22.19+ or 24+.
+You'll need [Node.js](https://nodejs.org/) 22.19 or later (or 24 and later).
 
 ```bash
 npm ci
-npm run check   # typecheck, tests and a deploy dry run
+npm run check   # type checks, tests and a dry-run deploy
 ```
 
-To run it against the live page and a local database:
+To try a real run against the live flag page, saving to a local database:
 
 ```bash
 npx wrangler d1 execute FLAGS --local --file test/schema/0001_create_flag_data.sql
 npm run dev
+```
+
+Then, from another terminal, start one run:
+
+```bash
 curl "http://localhost:8787/cdn-cgi/local/scheduled"
 ```
 
-## Deploying
+## More detail
 
-Everything deployed is minified, at the owner's request: `minify` in `wrangler.jsonc` covers production and the smoke run, and `npm test` fails if it is removed. `upload_source_maps` also uploads the source maps, so errors in Workers logs point at the source; Cloudflare keeps them private and never serves them.
-
-[CI](.github/workflows/ci.yml) checks pull requests without deployment credentials. Each push to main that passes checks deploys the latest main commit to Cloudflare. To retry, run CI on main in Actions. Revert through a pull request to roll back code.
-
-The GitHub environment `cloudflare-production` allows only the main branch. Set `CLOUDFLARE_ACCOUNT_ID` as an environment variable and `CLOUDFLARE_API_TOKEN` as an environment secret with Workers Scripts Edit on the target account. Only the publish step receives the token. Rotate it in the environment when needed.
-
-The deploy job publishes code only. It does not trigger a reading or manage the schedule.
-
-Never add `triggers` or `routes` to `wrangler.jsonc`. A deploy replaces the Worker's cron triggers with the ones listed, so even an empty list would delete Terraform's. `test/node/config.test.mjs` enforces this.
-
-`npm run smoke:preview` runs the Worker on Cloudflare's network without deploying it, writing to `gsquared-pcb-flags-preview`. Trigger one run with `curl "http://localhost:8787/__scheduled?cron=0+*/4+*+*+*"`.
-
-## Rollback
-
-Terraform cannot delete cron triggers. To stop the scraper, delete its trigger in the Cloudflare dashboard: open the `gsquared-pcb-scraper` Worker, then Settings > Trigger events. Then set `enable_scraper = false` in the infra repository. There is no Azure fallback: the old Function App `pcbscraper` was deleted with the rest of Azure on 2026-12-16. Its code is at [f2f20a5](https://github.com/gsquared11/PCBFlagScraper/tree/f2f20a5).
+[Maintaining the scraper](docs/maintaining.md) covers the run in more detail, deploying, the schedule, the smoke test and how to stop it.
