@@ -1,11 +1,11 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Production scraper: a scheduled handler that writes one reading to D1 per
-  // run. It has no URL. Terraform in the infra repository owns its schedule
-  // ("0 */4 * * *" UTC, modules/scheduled-worker behind enable_scraper in
-  // live/production/pcb/data.tf) and its database. Never add "triggers" here:
-  // a deploy replaces the Worker's cron triggers with the ones this file
-  // lists, and an empty list deletes them. Left out, deploys keep Terraform's.
+  // run. It has no URL. Terraform in the private infrastructure repository
+  // owns its schedule ("0 */4 * * *" UTC) and its database. Never add
+  // "triggers" here: a deploy replaces the Worker's cron triggers with the
+  // ones this file lists, and an empty list deletes them. Left out, deploys
+  // keep Terraform's.
   "name": "gsquared-pcb-scraper",
   "main": "worker/index.ts",
   // Deploy the bundle minified, with its source maps so errors in Workers logs
@@ -22,8 +22,9 @@
     {
       "binding": "FLAGS",
       "database_name": "gsquared-pcb-flags",
-      // `terraform output database_id` from live/production/pcb. Keep it set:
-      // without an ID, Wrangler provisions a new database on deploy.
+      // The production database's ID, from Terraform in the private
+      // infrastructure repository. Keep it set: without an ID, Wrangler
+      // provisions a new database on deploy.
       // No migrations_dir: the viewer repository owns and applies the schema.
       "database_id": "59cfb2e5-6c93-4ae0-9c5a-efab01410cd5"
     }

@@ -4,8 +4,7 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler dev --local --test-scheduled",
-    "deploy:production": "wrangler deploy --env= --strict",
+    "dev": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler dev --local",
     "types": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler types worker/worker-configuration.d.ts",
     "typecheck": "tsc --noEmit -p worker && tsc --noEmit -p test",
     "test": "vitest run && node --test 'test/node/*.test.mjs'",

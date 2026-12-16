@@ -22,7 +22,7 @@ export const FLAG_IMAGES = [
 
 export type Flag = (typeof FLAG_IMAGES)[number][0];
 
-/** The first <img src> on the page that shows a known flag; null is "No Flag". */
+/** The first <img src> on the page that shows a known flag; null if the page shows no known flag. */
 export function findFlag(html: string): Flag | null {
   // Skip images inside comments, scripts and styles. This only decides which
   // image counts: the stored value is always one of the names above.
@@ -39,8 +39,8 @@ export function findFlag(html: string): Flag | null {
 
 /**
  * One run: store the page's flag under the cron tick's scheduled time.
- * Errors and "No Flag" store nothing. A retried run for the same tick
- * inserts nothing, because date_time is unique.
+ * Errors and pages without a known flag store nothing. A retried run for
+ * the same tick inserts nothing, because date_time is unique.
  */
 export async function scrape(db: D1Database, scheduledTime: number, timeoutMs = 30_000): Promise<void> {
   const response = await fetch(PAGE_URL, { headers: REQUEST_HEADERS, signal: AbortSignal.timeout(timeoutMs) });

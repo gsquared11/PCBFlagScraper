@@ -22,7 +22,7 @@ The whole Worker is about 70 lines of TypeScript, in [`worker/`](worker/).
 
 ## Run it on your computer
 
-You'll need [Node.js](https://nodejs.org/) 22.19 or later (or 24 and later).
+You'll need [Node.js](https://nodejs.org/) 22 (22.19 or later), 24, or 26 and later.
 
 ```bash
 npm ci
