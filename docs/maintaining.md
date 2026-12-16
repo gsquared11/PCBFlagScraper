@@ -24,11 +24,7 @@ The deploy job publishes code only. It does not trigger a reading or manage the 
 
 Never add `triggers` or `routes` to `wrangler.jsonc`. A deploy replaces the Worker's cron triggers with the ones listed, so even an empty list would delete Terraform's. `test/node/config.test.mjs` enforces this.
 
-Everything deployed is minified: `minify` in `wrangler.jsonc` covers production and the smoke run, and `npm test` fails if it is removed. `upload_source_maps` also uploads the source maps, so errors in Workers logs point at the source; Cloudflare keeps them private and never serves them.
-
-## Smoke test
-
-`npm run smoke:preview` runs the Worker on Cloudflare's network without deploying it, writing to `gsquared-pcb-flags-preview`. Trigger one run with `curl "http://localhost:8787/__scheduled?cron=0+*/4+*+*+*"`.
+Everything deployed is minified: `minify` in `wrangler.jsonc` covers the deployed Worker, and `npm test` fails if it is removed. `upload_source_maps` also uploads the source maps, so errors in Workers logs point at the source; Cloudflare keeps them private and never serves them.
 
 ## Stopping the scraper
 
