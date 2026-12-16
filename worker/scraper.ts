@@ -1,5 +1,5 @@
-// Port of the Azure Function in function_app.py: fetch the Visit Panama City
-// Beach page, find the first flag image, store its label with the time.
+// Fetch the Visit Panama City Beach page, find the first flag image and store
+// its label under the cron tick's time.
 
 const PAGE_URL = "https://www.visitpanamacitybeach.com/plan-your-trip/stay-pcb-current/";
 
@@ -11,7 +11,7 @@ export const REQUEST_HEADERS = {
   "Accept-Language": "en-US,en;q=0.9",
 };
 
-// Checked in this order against each image, as in the Azure Function.
+// Checked in this order against each image.
 export const FLAG_IMAGES = [
   ["Double Red Flag", "https://assets.simpleviewinc.com/sv-panamacitybeach/image/upload/c_limit,h_80,q_75,w_110/v1/cms_resources/clients/panamacitybeach-redesign/double_flag_fd285f87-e94a-4497-9b0e-8150f138daf2.png"],
   ["Red Flag", "https://assets.simpleviewinc.com/sv-panamacitybeach/image/upload/c_fill,h_80,q_75,w_110/v1/cms_resources/clients/panamacitybeach-redesign/red_weather_flag_2x_35a37199-20cc-45fa-850e-e0d0737973ba.png"],
@@ -24,7 +24,8 @@ export type Flag = (typeof FLAG_IMAGES)[number][0];
 
 /** The first <img src> on the page that shows a known flag; null is "No Flag". */
 export function findFlag(html: string): Flag | null {
-  // Like BeautifulSoup, ignore markup inside comments, scripts and styles.
+  // Skip images inside comments, scripts and styles. This only decides which
+  // image counts: the stored value is always one of the names above.
   const markup = html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>/gi, "");
   for (const [, ...quoted] of markup.matchAll(/<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
     const src = quoted.find((value) => value !== undefined);
