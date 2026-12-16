@@ -15,6 +15,10 @@ test('Terraform owns the schedule: no triggers or routes, and no public URL', ()
   }
 });
 
+test('the Worker deploys minified', () => {
+  assert.equal(config.minify, true);
+});
+
 test('production and the smoke run bind separate Terraform-created databases', () => {
   const [production] = config.d1_databases;
   const [preview] = config.env.preview.d1_databases;
