@@ -1,8 +1,7 @@
 name: CI
 
-# Typecheck, Vitest in the Workers runtime against a local D1, Node tests
-# (config guard, CPU time), deploy dry runs and the config guard. Nothing here
-# deploys or touches Cloudflare or Azure.
+# Typecheck, Vitest in the Workers runtime against a local D1, the config test
+# and a deploy dry run. Nothing here deploys or touches Cloudflare.
 
 on:
   pull_request:

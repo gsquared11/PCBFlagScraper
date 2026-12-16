@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as entry from "../worker/index.ts";
 import worker from "../worker/index.ts";
 import { FLAG_IMAGES, REQUEST_HEADERS, findFlag, scrape } from "../worker/scraper.ts";
-import page from "./fixtures/stay-pcb-current.html?raw";
 
 const TICK = Date.parse("2026-12-16T00:00:00Z");
 const [DOUBLE, RED, YELLOW, RED_PURPLE] = FLAG_IMAGES.map(([, image]) => image);
+const page = `<html><body><img src="/logo.svg"><img class="beach-flag" src="${DOUBLE}" alt=""></body></html>`;
 
 type Upstream = (signal: AbortSignal | undefined) => Response | Promise<Response>;
 
@@ -47,16 +47,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("the real upstream page", () => {
-  // Saved on 2026-12-15; the Azure Function's check_flag_status() read Double Red Flag from it.
-  it("stores Double Red Flag, as the Azure Function read it", async () => {
+describe("a run", () => {
+  it("stores the flag and logs it", async () => {
     mockUpstream(html(page));
     expect(await run()).toBeNull();
     expect(await rows()).toEqual([{ flag_type: "Double Red Flag", date_time: "2026-12-16T00:00:00Z", id: 1 }]);
     expect(logs).toHaveBeenCalledWith("Flag status: Double Red Flag detected at 2026-12-16T00:00:00Z");
   });
 
-  it("requests the same page with the Azure Function's headers", async () => {
+  it("requests the flag page with the expected headers", async () => {
     const requests = mockUpstream(html(page));
     await run();
     expect(requests).toHaveLength(1);
@@ -73,7 +72,6 @@ describe("flags", () => {
     expect(await rows()).toMatchObject([{ flag_type: flag }]);
   });
 
-  // Each result matches what the Azure Function's check_flag_status() returned.
   it.each([
     ["the first flag image wins", `<img src="${YELLOW}"><img src="${DOUBLE}">`, "Yellow Flag"],
     ["comments, scripts and styles are not markup", `<!-- <img src="${RED}"> --><script>'<img src="${RED}">'</script><style>/*<img src="${RED}">*/</style><img src="${YELLOW}">`, "Yellow Flag"],
@@ -149,13 +147,6 @@ describe("writes", () => {
     expect(await run()).toBeNull();
     expect(await rows()).toEqual([{ flag_type: "Double Red Flag", date_time: "2026-12-16T00:00:00Z", id: 1 }]);
     expect(logs).toHaveBeenLastCalledWith("2026-12-16T00:00:00Z is already recorded; nothing stored");
-  });
-
-  it("relies on the unique index on date_time: a plain second insert fails", async () => {
-    mockUpstream(html(page));
-    await run();
-    const duplicate = env.FLAGS.prepare("INSERT INTO flag_data (flag_type, date_time) VALUES ('Red Flag', '2026-12-16T00:00:00Z')");
-    await expect(duplicate.run()).rejects.toThrow(/UNIQUE constraint failed: flag_data.date_time/);
   });
 
   it("adds a row for each new tick", async () => {

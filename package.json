@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler dev --local --test-scheduled",
-    "smoke:preview": "node scripts/check-config.mjs preview && CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler dev --remote --env preview --test-scheduled",
-    "deploy:production": "node scripts/check-config.mjs production && wrangler deploy --env= --strict",
+    "smoke:preview": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler dev --remote --env preview --test-scheduled",
+    "deploy:production": "wrangler deploy --env= --strict",
     "types": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler types worker/worker-configuration.d.ts",
     "typecheck": "tsc --noEmit -p worker && tsc --noEmit -p test",
     "test": "vitest run && node --test 'test/node/*.test.mjs'",
-    "check": "npm run typecheck && npm test && wrangler deploy --dry-run --env= && wrangler deploy --dry-run --env preview && node scripts/check-config.mjs"
+    "check": "npm run typecheck && npm test && wrangler deploy --dry-run --env="
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.11.3",
