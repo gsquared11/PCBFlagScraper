@@ -44,4 +44,4 @@ curl "http://localhost:8787/cdn-cgi/local/scheduled"
 
 ## More detail
 
-[Maintaining the scraper](docs/maintaining.md) covers the run in more detail, deploying, the schedule, the smoke test and how to stop it.
+[Maintaining the scraper](docs/maintaining.md) covers the run in more detail, deploying, the schedule and how to stop it.

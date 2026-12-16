@@ -9,8 +9,7 @@
   "name": "gsquared-pcb-scraper",
   "main": "worker/index.ts",
   // Deploy the bundle minified, with its source maps so errors in Workers logs
-  // point at the source. Cloudflare keeps the maps private. env.preview
-  // inherits both.
+  // point at the source. Cloudflare keeps the maps private.
   "minify": true,
   "upload_source_maps": true,
   "compatibility_date": "2026-12-01",
@@ -28,24 +27,5 @@
       // No migrations_dir: the viewer repository owns and applies the schema.
       "database_id": "59cfb2e5-6c93-4ae0-9c5a-efab01410cd5"
     }
-  ],
-  "env": {
-    // Only for `npm run smoke:preview`, which runs one scrape on Cloudflare's
-    // network with `wrangler dev --remote` and writes it to the preview
-    // database. Never deployed and never scheduled. Never point it at
-    // gsquared-pcb-flags.
-    "preview": {
-      "name": "gsquared-pcb-scraper-preview",
-      "workers_dev": false,
-      "preview_urls": false,
-      "d1_databases": [
-        {
-          "binding": "FLAGS",
-          "database_name": "gsquared-pcb-flags-preview",
-          // `terraform output preview_database_id` from live/production/pcb.
-          "database_id": "7cda7573-9dbf-4d09-992a-5e1b7c644d78"
-        }
-      ]
-    }
-  }
+  ]
 }
