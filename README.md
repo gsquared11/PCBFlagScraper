@@ -79,6 +79,8 @@ Nothing in this repository deploys or creates Cloudflare resources, and merging 
 
 ### Production
 
+Steps 1–6 were done on 2026-12-16: the preview run stored a reading from Cloudflare's network, the Worker was deployed, the Azure Function was stopped after its 00:00 UTC run, its one new reading was loaded, and the trigger was applied.
+
 In order, each step approved by the owner. The viewer README's production steps 1–7 come first: the database exists, has the schema and holds the imported rows.
 
 1. Done: the top-level D1 binding in `wrangler.jsonc` has `terraform output database_id` from `live/production/pcb`, and `env.preview` has `preview_database_id`. `node scripts/check-config.mjs production` and `preview` pass.
@@ -90,7 +92,7 @@ Then the viewer README's step 8, "Switch the scraper":
 4. Stop the Azure scraper between two ticks: stop the Function App `pcbscraper` (resource group `pcbscraper2`). Stop it; don't delete it, so it can be started again for rollback.
 5. In the viewer repository, export again and load only the new rows: `node scripts/import-export.mjs <export.json> --after-id <highest id in D1>`, then load `seed/import.sql` as in its step 5.
 6. Start the ported scraper: in the infra repository set `enable_scraper = true` in `live/production/pcb/data.tf`, then plan and apply. Expect one new `cloudflare_workers_cron_trigger` on `gsquared-pcb-scraper` with `0 */4 * * *`.
-7. After the next tick, check the first scheduled write: the Worker's Cron Events show success, its logs show `Flag status: … detected at …`, and the viewer's `/api/freshness` shows that tick as the latest reading. If the run fails, set `enable_scraper` back to false, start the Azure Function again, and repeat steps 4–7 later. A later delta import (`--after-id`) picks up what Azure wrote in the meantime.
+7. After the next tick, check the first scheduled write: the Worker's Cron Events show success, its logs show `Flag status: … detected at …`, and the viewer's `/api/freshness` shows that tick as the latest reading. If the run fails, delete the Worker's cron trigger in the Cloudflare dashboard (the `gsquared-pcb-scraper` Worker, then Settings > Trigger events). Terraform cannot delete cron triggers, so setting `enable_scraper` to false alone would leave the schedule running. Start the Azure Function again, then set `enable_scraper` back to false in the infra repository, which only drops the trigger from its state. Repeat steps 4–7 later. A later delta import (`--after-id`) picks up what Azure wrote in the meantime.
 
 The viewer README's step 9 (removing the `pcbflags.gsquared.dev` record) does not involve the scraper. Do it once step 7 has passed.
 
