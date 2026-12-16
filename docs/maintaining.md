@@ -18,7 +18,7 @@ The viewer repository owns the schema. `test/schema/` holds a copy for the tests
 
 [CI](../.github/workflows/ci.yml) checks pull requests without deployment credentials. Each push to `main` that passes checks deploys the latest `main` commit to Cloudflare. To retry, run CI on `main` in Actions. To roll back code, revert through a pull request.
 
-The GitHub environment `cloudflare-production` allows only the `main` branch. Set `CLOUDFLARE_ACCOUNT_ID` as an environment variable and `CLOUDFLARE_API_TOKEN` as an environment secret with Workers Scripts Edit on the target account. Only the publish step receives the token. Rotate it in the environment when needed.
+The GitHub environment `cloudflare-production` allows only the `main` branch. Set `CLOUDFLARE_ACCOUNT_ID` as an environment variable and `CLOUDFLARE_API_TOKEN` as an environment secret: an account API token with Workers Editor on the target account. Only the publish step receives the token. Rotate it in the environment when needed.
 
 The deploy job publishes code only. It does not trigger a reading or manage the schedule.
 
