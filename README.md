@@ -37,11 +37,11 @@ curl "http://localhost:8787/cdn-cgi/local/scheduled"
 
 Everything deployed is minified, at the owner's request: `minify` in `wrangler.jsonc` covers production and the smoke run, and `npm test` fails if it is removed. `upload_source_maps` also uploads the source maps, so errors in Workers logs point at the source; Cloudflare keeps them private and never serves them.
 
-Merging deploys nothing. The owner deploys with a temporary token that has Account > Workers Scripts > Edit:
+[CI](.github/workflows/ci.yml) checks pull requests without deployment credentials. Each push to main that passes checks deploys the latest main commit to Cloudflare. To retry, run CI on main in Actions. Revert through a pull request to roll back code.
 
-```bash
-npm run deploy:production
-```
+The GitHub environment `cloudflare-production` allows only the main branch. Set `CLOUDFLARE_ACCOUNT_ID` as an environment variable and `CLOUDFLARE_API_TOKEN` as an environment secret with Workers Scripts Edit on the target account. Only the publish step receives the token. Rotate it in the environment when needed.
+
+The deploy job publishes code only. It does not trigger a reading or manage the schedule.
 
 Never add `triggers` or `routes` to `wrangler.jsonc`. A deploy replaces the Worker's cron triggers with the ones listed, so even an empty list would delete Terraform's. `test/node/config.test.mjs` enforces this.
 
