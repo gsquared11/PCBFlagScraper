@@ -26,6 +26,8 @@ If a reading is missing, check the schedule, fetch result and image match before
 
 Never add `triggers` or `routes` to `wrangler.jsonc`. A deploy replaces the Worker's cron triggers with the ones listed, so even an empty list would delete Terraform's. `test/node/config.test.mjs` enforces this.
 
+[openapi.json](../openapi.json) documents the scheduled handler, including its UTC cron. If the infrastructure repository changes the schedule, update the cron and run times in openapi.json, the `wrangler.jsonc` comment, the README and these docs in one PR. `npm test` fails while the cron in openapi.json is missing from the `wrangler.jsonc` comment, or when a handler is added or removed without updating the document.
+
 Everything deployed is minified: `minify` in `wrangler.jsonc` covers the deployed Worker, and `npm test` fails if it is removed. `upload_source_maps` also uploads the source maps, so errors in Workers logs point at the source; Cloudflare keeps them private and never serves them.
 
 ## Stopping the scraper
