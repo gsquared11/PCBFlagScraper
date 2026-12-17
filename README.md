@@ -16,7 +16,7 @@ The scraper is a small [Cloudflare Worker](https://developers.cloudflare.com/wor
 2. looks for the first picture on the page that matches one of five flags: Yellow, Red, Double Red, Yellow over Purple or Red over Purple;
 3. saves that flag and the time to a [Cloudflare D1](https://developers.cloudflare.com/d1/) database, which the visualizer reads.
 
-If the page can't be reached, turns the request away or shows none of those flags, nothing is saved for that run. Each run's time can only be saved once, so a retried run never adds a duplicate.
+If the page can't be reached, times out, returns an error or shows none of those flags, nothing is saved for that run. Each run's time can only be saved once, so a retried run never adds a duplicate.
 
 The [scheduled handler](worker/index.ts) passes the scheduled time to [the scraper](worker/scraper.ts). There is no production HTTP endpoint.
 
