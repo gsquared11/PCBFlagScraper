@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "PCB Flag Scraper",
+    "version": "2.0.0",
+    "summary": "Scheduled Worker that records the Panama City Beach flag. It has no HTTP routes.",
+    "description": "The Worker exports only a scheduled handler, so it has no URL and paths is empty. Each run fetches the Visit Panama City Beach page, takes the first known flag image and inserts one row into flag_data in the D1 database gsquared-pcb-flags, under the cron tick's UTC time. The viewer serves the readings. test/node/openapi.test.mjs fails when this document and the Worker's handlers disagree."
+  },
+  "servers": [],
+  "x-entrypoints": [
+    {
+      "type": "scheduled",
+      "name": "scrape",
+      "worker": "gsquared-pcb-scraper",
+      "cron": ["0 */4 * * *"],
+      "summary": "Store the current flag under the tick's time",
+      "description": "Runs at 00, 04, 08, 12, 16 and 20 UTC. The schedule lives in the infrastructure repository, not in wrangler.jsonc. A run stores nothing and fails if the page shows no known flag, returns an HTTP error or times out after 30 seconds. date_time is unique, so a retried run for the same tick stores nothing.",
+      "source": "worker/scraper.ts",
+      "writes": ["D1 gsquared-pcb-flags: flag_data"]
+    }
+  ],
+  "paths": {}
+}

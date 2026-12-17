@@ -47,3 +47,5 @@ The scheduled URL is local to Wrangler. Check the development terminal for the r
 ## More detail
 
 [Maintaining the scraper](docs/maintaining.md) covers the run in more detail, deploying, the schedule and how to stop it.
+
+[openapi.json](openapi.json) documents the Worker's entry points in OpenAPI 3.1. It has no HTTP routes, so the scheduled run is listed under `x-entrypoints`. `npm test` fails if a handler is added or removed without updating it.
