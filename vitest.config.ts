@@ -1,9 +1,16 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
 // Keep any local .env out of tests.
 process.env.CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV = "false";
+
+// Run against the schema owner in a multi-repository workspace. A standalone
+// checkout (including CI) stays offline and uses its reviewed fixture.
+const viewer = path.resolve(import.meta.dirname, "../PCBFlagVisualizer");
+const migrations = process.env.VIEWER_MIGRATIONS ??
+  (existsSync(viewer) ? path.join(viewer, "migrations") : path.join(import.meta.dirname, "test/schema"));
 
 export default defineConfig({
   plugins: [
@@ -12,10 +19,7 @@ export default defineConfig({
       wrangler: { configPath: "./wrangler.jsonc" },
       miniflare: {
         bindings: {
-          // A byte-for-byte copy of the viewer repository's migration, which
-          // owns the schema. Tests apply it to a local D1; nothing here
-          // applies it anywhere else.
-          TEST_MIGRATIONS: await readD1Migrations(path.join(import.meta.dirname, "test/schema")),
+          TEST_MIGRATIONS: await readD1Migrations(migrations),
         },
       },
     })),

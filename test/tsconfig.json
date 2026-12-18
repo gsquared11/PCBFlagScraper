@@ -1,6 +1,7 @@
 {
   "extends": "../worker/tsconfig.json",
   "compilerOptions": {
+    "resolveJsonModule": true,
     "types": ["@cloudflare/vitest-plugin/types"]
   },
   "include": ["./**/*.ts", "../worker/**/*.ts"]
