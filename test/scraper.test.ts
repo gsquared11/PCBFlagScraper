@@ -1,12 +1,25 @@
 import { createScheduledController } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import spec from "../openapi.json";
 import * as entry from "../worker/index.ts";
 import worker from "../worker/index.ts";
 import { FLAG_IMAGES, REQUEST_HEADERS, findFlag, scrape } from "../worker/scraper.ts";
 
 const TICK = Date.parse("2026-12-16T00:00:00Z");
-const [DOUBLE, RED, YELLOW, RED_PURPLE] = FLAG_IMAGES.map(([, image]) => image);
+const images = new Map<string, string>(FLAG_IMAGES);
+function imageFor(label: string) {
+  const url = images.get(label);
+  if (!url) throw new Error("Missing flag fixture for " + label);
+  return url;
+}
+const DOUBLE = imageFor("Double Red Flag");
+const RED = imageFor("Red Flag");
+const YELLOW = imageFor("Yellow Flag");
+const RED_PURPLE = imageFor("Red Over Purple Flag");
+const schedule = spec["x-entrypoints"].find((entry) => entry.type === "scheduled");
+if (!schedule?.cron.length) throw new Error("Missing documented schedule");
+const [cron] = schedule.cron;
 const page = `<html><body><img src="/logo.svg"><img class="beach-flag" src="${DOUBLE}" alt=""></body></html>`;
 
 type Upstream = (signal: AbortSignal | undefined) => Response | Promise<Response>;
@@ -25,7 +38,7 @@ const html = (body: string): Upstream => () => new Response(body, { headers: { "
 
 /** Runs the scheduled handler as Cloudflare would for one cron tick; returns the error, if any. */
 function run(scheduledTime = TICK): Promise<Error | null> {
-  const controller = createScheduledController({ scheduledTime, cron: "0 */4 * * *" });
+  const controller = createScheduledController({ scheduledTime, cron });
   return worker.scheduled(controller, env).then(() => null, (error: Error) => error);
 }
 

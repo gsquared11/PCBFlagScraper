@@ -7,7 +7,6 @@ import { test } from 'node:test';
 import worker from '../../worker/index.ts';
 
 const spec = JSON.parse(await readFile(new URL('../../openapi.json', import.meta.url), 'utf8'));
-const config = await readFile(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
 const handlers = { fetch: 'paths', scheduled: 'scheduled', queue: 'queue', email: 'email', tail: 'tail' };
 
 test('openapi.json is an OpenAPI 3.1 document', () => {
@@ -27,10 +26,11 @@ test('the document lists exactly the handlers the Worker exports', () => {
   );
 });
 
-test('the documented schedule is the one the repository describes', () => {
+test('scheduled handlers declare distinct five-field UTC schedules', () => {
   for (const entry of spec['x-entrypoints'].filter((item) => item.type === 'scheduled')) {
-    assert.ok(entry.cron.length > 0);
-    for (const cron of entry.cron) assert.ok(config.includes(`"${cron}"`), `${cron} is not the schedule in wrangler.jsonc`);
+    assert.ok(Array.isArray(entry.cron) && entry.cron.length > 0);
+    assert.equal(new Set(entry.cron).size, entry.cron.length);
+    for (const cron of entry.cron) assert.match(cron, /^\S+(?: \S+){4}$/);
   }
 });
 

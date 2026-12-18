@@ -2,7 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Production scraper: a scheduled handler that writes one reading to D1 per
   // run. It has no URL. Terraform in the private infrastructure repository
-  // owns its schedule ("0 */4 * * *" UTC) and its database. Never add
+  // owns its schedule (documented in openapi.json) and its database. Never add
   // "triggers" here: a deploy replaces the Worker's cron triggers with the
   // ones this file lists, and an empty list deletes them. Left out, deploys
   // keep Terraform's.
