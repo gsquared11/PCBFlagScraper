@@ -1,29 +1,24 @@
-# PCB Flag Status Scraper
+# Panama City Beach Flag Scraper
 
-A scheduled Cloudflare Worker records the Panama City Beach warning flag every four hours. The [viewer](https://github.com/gsquared11/PCBFlagVisualizer) charts those readings at [pcb.gsquared.dev](https://pcb.gsquared.dev).
+[Visit Panama City Beach](https://www.visitpanamacitybeach.com/plan-your-trip/stay-pcb-current/) shows the flag flying now. This project checks that page every four hours and saves each reading so you can look back at how conditions changed.
 
-![Beach warning flags and their meanings](https://github.com/user-attachments/assets/0ca109e4-1c53-40e6-9913-75414c9e284d)
+**[Explore the flag history at pcb.gsquared.dev](https://pcb.gsquared.dev)**
 
-> This independent project samples the flag periodically. Follow posted flags and lifeguards at the beach.
+## How the history is built
 
-The [scraper](worker/scraper.ts) reads the first recognized flag image on [Visit Panama City Beach](https://www.visitpanamacitybeach.com/plan-your-trip/stay-pcb-current/). It saves the flag and the scheduled UTC time in D1. A failed fetch or unrecognized image leaves a gap. Retries cannot duplicate a timestamp.
+The scraper looks for the first flag image it recognizes. It can record yellow, red, double red, yellow over purple or red over purple. The [Flag Viewer](https://github.com/gsquared11/PCBFlagVisualizer) turns those readings into a calendar and charts.
 
-## Run it on your computer
+If the page fails to load or the image is unfamiliar, the scraper leaves a gap. A flag that changes twice between checks can also go unrecorded.
 
-Use [Node.js](https://nodejs.org/) 22.19 or later in the 22 line, 24, or 26 and later.
+> This is an independent project. For current conditions, follow posted flags and lifeguards at the beach.
+
+## Try it locally
+
+With [Node.js](https://nodejs.org/) 24 and npm installed, run these commands from the project folder.
 
 ```sh
 npm ci
 npm run check
-npx wrangler d1 execute FLAGS --local --file test/schema/0001_create_flag_data.sql
-npm run dev
 ```
 
-From a second terminal, fetch the live page once and inspect the local database.
-
-```sh
-curl http://localhost:8787/cdn-cgi/local/scheduled
-npx wrangler d1 execute FLAGS --local --command "SELECT * FROM flag_data ORDER BY date_time DESC LIMIT 1"
-```
-
-Only local development exposes that URL. Production has one [scheduled entry point](openapi.json). See [maintenance](docs/maintaining.md) for deployment and missed readings.
+The tests use sample pages. To try a single reading from the live site, follow the [local walkthrough](docs/maintaining.md).
