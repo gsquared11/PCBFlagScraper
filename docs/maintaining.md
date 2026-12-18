@@ -1,15 +1,23 @@
-# Maintaining the scraper
+# Testing the scraper
 
-The Worker is `gsquared-pcb-scraper`. Terraform runs it at 00, 04, 08, 12, 16 and 20 UTC. Keep `triggers` and `routes` out of [Wrangler](../wrangler.jsonc). An empty trigger list can clear the live schedule.
+After [installing dependencies](../README.md#try-it-locally), create the local table and start the development server.
 
-## Deploy and verify
+```sh
+npx wrangler d1 execute FLAGS --local --file test/schema/0001_create_flag_data.sql
+npm run dev
+```
 
-[CI](../.github/workflows/ci.yml) runs `npm run check` on PRs and deploys the latest passing main commit. The main-only `cloudflare-production` environment supplies `CLOUDFLARE_ACCOUNT_ID` and the `CLOUDFLARE_API_TOKEN` deployment secret. Retry CI on main or revert code through a PR.
+In a second terminal in the same folder, trigger a single check. The scraper reads the live flag page and saves the result in your local database.
 
-Deploying does not collect a reading. Check the next invocation in Worker logs against [viewer freshness](https://pcb.gsquared.dev/api/freshness). For a missing reading, check the trigger, the 30-second fetch timeout, HTTP errors and image URLs. `BLOCKED` means HTTP 401, 403 or 429. Leave gaps empty.
+```sh
+curl http://localhost:8787/cdn-cgi/local/scheduled
+npx wrangler d1 execute FLAGS --local --command "SELECT * FROM flag_data ORDER BY date_time DESC LIMIT 1"
+```
 
-## Change the schedule or schema
+The [scheduled job](../openapi.json) has no public web address. The URL above works only on the local development server.
 
-- Keep the cron in [openapi.json](../openapi.json) and the Wrangler comment in sync with Terraform and the documented times. Run `npm test`.
-- To pause collection with approval, remove the cron under **Settings → Trigger events**, verify the list is empty and reconcile Terraform. Removing state alone can leave the trigger running. Verify the `FLAGS` binding before restoring the schedule.
-- The [viewer migrations](https://github.com/gsquared11/PCBFlagVisualizer/tree/main/migrations) own `flag_data`. Keep the [test schema](../test/schema/) and insert compatible.
+## Check a missing reading
+
+- Compare the flag image on the source page with the [recognized images](../worker/scraper.ts). A timeout, blocked request or unknown image leaves the entry blank.
+- The scraper uses the scheduled time in UTC. Retrying the same check cannot add a duplicate timestamp.
+- Keep the [test table](../test/schema/) compatible with the [viewer schema](https://github.com/gsquared11/PCBFlagVisualizer/tree/main/migrations). Run `npm run check` after changing the parser or schema.
