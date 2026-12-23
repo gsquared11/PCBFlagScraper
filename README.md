@@ -1,6 +1,6 @@
 # Panama City Beach Flag Scraper
 
-[Visit Panama City Beach](https://www.visitpanamacitybeach.com/plan-your-trip/stay-pcb-current/) shows the flag flying now. This project checks that page every four hours and saves each reading so you can look back at how conditions changed.
+Panama City Beach, Florida, flies colored flags to warn swimmers about surf, currents and marine life. The local tourism site, Visit Panama City Beach, [shows the flag flying now](https://www.visitpanamacitybeach.com/stay-pcb-current/). This project checks that page every four hours and saves each reading so you can look back at how conditions changed.
 
 **[Explore the flag history at pcb.gsquared.dev](https://pcb.gsquared.dev)**
 
@@ -14,7 +14,7 @@ If the page fails to load or the image is unfamiliar, the scraper leaves a gap. 
 
 ## Try it locally
 
-With [Node.js](https://nodejs.org/) 24 and npm installed, run these commands from the project folder.
+With [Node.js](https://nodejs.org/) 24 and npm installed, run these commands from the project folder. On Windows, use [WSL](https://learn.microsoft.com/windows/wsl/).
 
 ```sh
 npm ci

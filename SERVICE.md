@@ -10,4 +10,4 @@ Follow [AGENTS.md](AGENTS.md). Run `npm ci` and `npm run check` with Node 24. Us
 
 ## Release and recovery
 
-Check the next scheduled observation against [freshness](https://pcb.gsquared.dev/api/freshness). The timestamp shows when a reading was recorded. It cannot confirm conditions between checks. Revert code through a reviewed PR. Keep operational access and recovery details private.
+Merging to `main` deploys the scraper after its checks pass. Then check the next scheduled observation against [freshness](https://pcb.gsquared.dev/api/freshness). The timestamp shows when a reading was recorded. It cannot confirm conditions between checks. Revert code through a reviewed PR. Keep operational access and recovery details private.

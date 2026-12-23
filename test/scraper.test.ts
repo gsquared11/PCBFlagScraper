@@ -138,7 +138,7 @@ describe("upstream failures store nothing", () => {
 });
 
 describe("writes", () => {
-  it("continues Azure's ids instead of supplying one", async () => {
+  it("lets D1 assign the next id", async () => {
     await env.FLAGS.prepare("INSERT INTO flag_data (id, flag_type, date_time) VALUES (4280, 'Yellow Flag', '2026-12-15T20:00:00Z')").run();
     mockUpstream(html(page));
     await run();

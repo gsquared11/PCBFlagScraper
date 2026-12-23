@@ -13,7 +13,7 @@
       "name": "scrape",
       "cron": ["0 */4 * * *"],
       "summary": "Record the flag at the scheduled time in UTC",
-      "description": "If the source is unavailable or the flag is unknown, the reading stays blank. Retrying a check cannot duplicate a reading.",
+      "description": "If the source is unavailable or the flag is unknown, no reading is stored. Retrying a check cannot duplicate a reading.",
       "source": "worker/scraper.ts"
     }
   ],
