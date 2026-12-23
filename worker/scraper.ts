@@ -3,8 +3,8 @@
 
 const PAGE_URL = "https://www.visitpanamacitybeach.com/plan-your-trip/stay-pcb-current/";
 
-// From c5d2d70 ("Update scraping headers"), which ended the block that
-// stopped readings from 2026-08-27 to 2026-09-10. Keep them.
+// Keep these headers. Without them the flag page blocked the scraper from
+// 2026-08-27 to 2026-09-10, which left a gap in the readings.
 export const REQUEST_HEADERS = {
   "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
   Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -55,7 +55,7 @@ export async function scrape(db: D1Database, scheduledTime: number, timeoutMs = 
   if (!flag) throw new Error("No known flag on the page; nothing stored");
 
   // UTC, whole seconds, with a Z: the only format the schema's CHECK accepts.
-  // The id is left out, so D1 continues Azure's ids.
+  // The id is left out, so D1 assigns the next one.
   const dateTime = `${new Date(scheduledTime).toISOString().slice(0, 19)}Z`;
   const { meta } = await db
     .prepare("INSERT INTO flag_data (flag_type, date_time) VALUES (?1, ?2) ON CONFLICT (date_time) DO NOTHING")
