@@ -100,7 +100,7 @@ describe("flags", () => {
   it.each([
     ["an unknown flag image", `<img src="${YELLOW.replace("yellow_weather_flag", "green_weather_flag")}">`],
     ["a page without images", "<html><body><h1>Access Denied</h1></body></html>"],
-  ])('stores nothing, and never "No Flag", for %s', async (_label, markup) => {
+  ])("stores nothing for %s", async (_label, markup) => {
     mockUpstream(html(markup));
     expect((await run())?.message).toBe("No known flag on the page; nothing stored");
     expect(await rows()).toEqual([]);
